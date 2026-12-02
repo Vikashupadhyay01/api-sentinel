@@ -82,7 +82,7 @@ endpoints only. Whether each one is shadow or zombie is
 - No BOLA checks.
 - No change to `backend/discovery.py` or to `main`.
 
-- ## Demo run (29 Nov 2026)
+## Demo run (29 Nov 2026)
 
 Ran the full project locally from the `main` ZIP (four terminals:
 mock API `:8000`, detection API `:9000`, proxy `:8080`, dashboard
