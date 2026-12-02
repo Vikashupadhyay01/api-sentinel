@@ -81,3 +81,22 @@ endpoints only. Whether each one is shadow or zombie is
 - No shadow/zombie classification.
 - No BOLA checks.
 - No change to `backend/discovery.py` or to `main`.
+
+- ## Demo run (29 Nov 2026)
+
+Ran the full project locally from the `main` ZIP (four terminals:
+mock API `:8000`, detection API `:9000`, proxy `:8080`, dashboard
+`http://localhost:5173`).
+
+- Tests: `python -m pytest backend/tests/test_parser.py backend/tests/test_bola.py backend/tests/test_discovery.py backend/tests/test_pii.py -q` — 109 passed.
+- Normal traffic (`attack-sim/normal_traffic.py`): alice, bob and carol
+  saw only their own orders — 0 alerts.
+- Shadow calls (`attack-sim/shadow_calls.py`): `/api/v1/admin/export`
+  returned 5 orders (shadow); `/api/v0/users` returned 3 accounts
+  (zombie). Dashboard showed 6 endpoints, 1 shadow, 1 zombie,
+  2 findings, 67% documented.
+- BOLA (`attack-sim/bola_attack.py http://127.0.0.1:8080`): alice
+  reading other users' orders raised a HIGH alert in Passive mode.
+
+Enumeration burst and the ENFORCE-mode 403 block were not part of
+this run.
