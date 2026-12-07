@@ -38,3 +38,7 @@ def get_remediation(category: str) -> str:
     info = OWASP_INFO.get(category.upper())
     return info["remediation"] if info else "Implement strict access controls and validate all client input."
 
+
+
+
+
