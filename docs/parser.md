@@ -100,7 +100,3 @@ mock API `:8000`, detection API `:9000`, proxy `:8080`, dashboard
 
 Enumeration burst and the ENFORCE-mode 403 block were not part of
 this run.
-
-## Enumeration and ENFORCE run (9 Dec 2026)
-- Enumeration (attack-sim/enumeration_attack.py): [exact alerts seen]
-- BOLA in ENFORCE mode (attack-sim/bola_attack.py http://127.0.0.1:8080): [exact result, e.g. blocked with 403]
