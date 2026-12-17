@@ -215,5 +215,46 @@ class TestParserToDiscoveryIntegration(unittest.TestCase):
             os.unlink(tmp)
 
 
+class TestParserEdgeCases(unittest.TestCase):
+    """Edge cases added 16 Dec 2026 (M3): LF-only messages,
+    root path, uppercase UUIDs and non-numeric segments."""
+
+    def test_lf_only_request_and_response(self):
+        req = parse_request(
+            b"GET /api/v1/orders/101 HTTP/1.1\n"
+            b"Host: localhost:8000\nX-User-Id: user-1\n\n"
+        )
+        self.assertEqual(req.endpoint, "/api/v1/orders/{id}")
+        self.assertEqual(req.user_id, "user-1")
+        resp = parse_response(
+            b"HTTP/1.1 200 OK\nContent-Type: application/json\n\n"
+            b'{"order_id": 101}'
+        )
+        self.assertEqual(resp.status, 200)
+        self.assertEqual(resp.json_body, {"order_id": 101})
+
+    def test_root_path_unchanged(self):
+        req = HttpRequest(method="GET", path="/")
+        self.assertEqual(req.endpoint, "/")
+
+    def test_uppercase_uuid_becomes_placeholder(self):
+        req = HttpRequest(
+            method="GET",
+            path="/api/v1/users/550E8400-E29B-41D4-A716-446655440000",
+        )
+        self.assertEqual(req.endpoint, "/api/v1/users/{id}")
+
+    def test_alphanumeric_segment_not_normalised(self):
+        req = HttpRequest(method="GET", path="/api/v1/orders/101a")
+        self.assertEqual(req.endpoint, "/api/v1/orders/101a")
+
+    def test_repeated_query_params_kept_as_list(self):
+        req = parse_request(
+            b"GET /api/v1/orders?tag=a&tag=b HTTP/1.1\r\n"
+            b"Host: localhost:8000\r\n\r\n"
+        )
+        self.assertEqual(req.query, {"tag": ["a", "b"]})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
